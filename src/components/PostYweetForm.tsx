@@ -14,8 +14,6 @@ type PostYweetFormProps = {
 };
 
 export function PostYweetForm({ onPosted }: PostYweetFormProps) {
-  // 入力値は次のステップで useState で持つ
-
   const [content, setContent] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -23,6 +21,8 @@ export function PostYweetForm({ onPosted }: PostYweetFormProps) {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault(); // ページリロードを防ぐ
+
+    if (isSubmitting) return;
 
     if (content.trim() === "") {
       setError("本文を入力してください");
@@ -59,25 +59,36 @@ export function PostYweetForm({ onPosted }: PostYweetFormProps) {
       }
 
       const created = (await res.json()) as Yweet;
-      // created を一覧に足す（次のステップ）
       onPosted(created);
       setContent("");
+    } catch {
+      setError("投稿結果を確認できませんでした。一覧を確認してください");
     } finally {
       // 成功・失敗どちらでも送信中フラグを戻す
       setIsSubmitting(false);
     }
   };
 
-  // onPosted は送信成功後（手順 6）で呼ぶ
-
   return (
     <form
       className="flex flex-col gap-3 border-b border-gray-200 px-4 py-3"
       onSubmit={handleSubmit}
     >
-      <Textarea name="yweet" placeholder="いまどうしてる？" />
+      <Textarea
+        name="yweet"
+        placeholder="いまどうしてる？"
+        value={content}
+        onChange={(event) => setContent(event.target.value)}
+      />
+      {error && (
+        <p role="alert" className="text-sm text-red-600">
+          {error}
+        </p>
+      )}
       <div className="flex justify-end">
-        <Button type="submit">投稿する</Button>
+        <Button type="submit" disabled={isSubmitting}>
+          {isSubmitting ? "投稿中…" : "投稿する"}
+        </Button>
       </div>
     </form>
   );

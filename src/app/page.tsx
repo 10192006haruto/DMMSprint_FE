@@ -19,7 +19,7 @@ export default async function Home() {
 
   // bodyの中身をみる
   // const yweets = (await response.json()) as TimelineResponse;
-  const yweets = (await response.json()) as Yweet[]:
+  const yweets = (await response.json()) as Yweet[];
 
   console.log(yweets);
 
