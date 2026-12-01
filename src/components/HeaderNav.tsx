@@ -18,7 +18,12 @@ export function HeaderNav() {
   if (user) {
     return (
       <Header>
-        <span className="text-sm text-gray-600">@{user.username}</span>
+        <Link
+          href={`/users/${encodeURIComponent(user.username)}`}
+          className="text-sm text-gray-600 hover:underline"
+        >
+          @{user.username}
+        </Link>
         <Link
           href="/signup"
           className="rounded-full px-4 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-50"

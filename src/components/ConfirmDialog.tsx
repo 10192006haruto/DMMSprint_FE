@@ -13,11 +13,6 @@ type ConfirmDialogProps = {
   showConfirm?: boolean;
 };
 
-function handleCancel() {
-  setDeletingId(null);
-  setIsDone(false);
-}
-
 export function ConfirmDialog({
   isOpen,
   message,
