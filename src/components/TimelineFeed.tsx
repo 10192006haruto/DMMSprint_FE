@@ -92,6 +92,7 @@ export function TimelineFeed({
               username={yweet.user.username}
               content={yweet.content}
               avatarUrl={yweet.user.avatar}
+              image_attachments={yweet.image_attachments}
               onDelete={isOwn ? () => handleDeleteClick(yweet.id) : undefined}
             />
           );

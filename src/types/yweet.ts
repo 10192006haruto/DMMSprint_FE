@@ -7,4 +7,9 @@ export type Yweet = {
     username: string;
     avatar: string;
   };
+  image_attachments: {
+    id: number;
+    url: string;
+    description?: string;
+  }[];
 };
