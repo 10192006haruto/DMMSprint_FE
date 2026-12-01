@@ -1,10 +1,13 @@
 import Link from "next/link";
+import { image_attachments } from "@/types/yweet";
+import type { Yweet } from "@types/yweet";
 
 type YweetCardProps = {
   username: string;
   content: string;
   /** 未指定または空のときはデフォルトアバターを表示 */
   avatarUrl?: string;
+  image_attachments?: Yweet["image_attachments"];
   onDelete?: () => void;
 };
 
@@ -12,7 +15,13 @@ type YweetCardProps = {
  * Yweet 1件分のカード（見た目用）
  * 削除ボタンは 07 で追加する
  */
-export function YweetCard({ username, content, avatarUrl, onDelete }: YweetCardProps) {
+export function YweetCard({
+  username,
+  content,
+  avatarUrl,
+  onDelete,
+  image_attachments,
+}: YweetCardProps) {
   const src =
     avatarUrl && avatarUrl.length > 0 ? avatarUrl : "/avatar-default.svg";
 
@@ -45,6 +54,13 @@ export function YweetCard({ username, content, avatarUrl, onDelete }: YweetCardP
               削除
             </button>
           )}
+          {image_attachments.map((image) => (
+            <img
+              key={image.id}
+              src={image.url}
+              alt={image.description || "投稿に添付された写真"}
+            />
+          ))}
         </div>
       </div>
     </article>

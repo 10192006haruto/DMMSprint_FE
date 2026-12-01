@@ -13,10 +13,39 @@ type PostYweetFormProps = {
   onPosted: (yweet: Yweet) => void;
 };
 
+/**
+ * POST, GETする際の送るデータ
+ */
+type ImageUploadResponse = {
+  image_id: number;
+  image_url: string;
+};
+
+/**
+ * 写真を受け取ってIDを返す
+ */
+async function imagePost(file: File): Promise<number> {
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const response = await fetch(
+    `${process.env.NEXT_PUBLIC_API_BASE_URL}/v1/images`,
+
+    {
+      method: "POST",
+      body: formData,
+    },
+  );
+
+  const uploaded: ImageUploadResponse = await response.json();
+  return uploaded.image_id;
+}
+
 export function PostYweetForm({ onPosted }: PostYweetFormProps) {
   const [content, setContent] = useState("");
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [photo, setPhoto] = useState<File | null>(null);
   const { getAuthenticationHeader } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -39,6 +68,10 @@ export function PostYweetForm({ onPosted }: PostYweetFormProps) {
     setIsSubmitting(true);
 
     try {
+      const images = photo
+        ? [{ image_id: await imagePost(photo), description: "" }]
+        : [];
+
       const res = await fetch(
         `${process.env.NEXT_PUBLIC_API_BASE_URL}/v1/yweets`,
         {
@@ -49,6 +82,7 @@ export function PostYweetForm({ onPosted }: PostYweetFormProps) {
           },
           body: JSON.stringify({
             yweet: content,
+            images,
           }),
         },
       );
@@ -85,6 +119,13 @@ export function PostYweetForm({ onPosted }: PostYweetFormProps) {
           {error}
         </p>
       )}
+      <input
+        type="file"
+        accept="image/*"
+        // value="添付する写真"
+        aria-label="添付する写真"
+        onChange={(event) => setPhoto(event.currentTarget.files?.[0] ?? null)}
+      />
       <div className="flex justify-end">
         <Button type="submit" disabled={isSubmitting}>
           {isSubmitting ? "投稿中…" : "投稿する"}
