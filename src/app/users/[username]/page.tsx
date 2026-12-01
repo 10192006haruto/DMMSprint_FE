@@ -1,7 +1,6 @@
 import { Timeline } from "@/components/Timeline";
 import Link from "next/link";
 import { ProfileFeed } from "@/components/ProfileFeed";
-import { YweetCard } from "@/components/YweetCard";
 import type { Yweet } from "@/types/yweet";
 
 type User = {
@@ -21,10 +20,10 @@ type PageProps = {
 
 export default async function UserPage({ params }: PageProps) {
   const { username } = await params;
-  const baseUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
+  const userUrl = `${process.env.NEXT_PUBLIC_API_BASE_URL}/v1/users/${encodeURIComponent(username)}`;
 
-  async function getUser(username: string) {
-    const res = await fetch(`${baseUrl}/v1/users/${username}`, {
+  async function getUser() {
+    const res = await fetch(userUrl, {
       cache: "no-store",
     });
     if (res.status === 404) return null;
@@ -32,17 +31,17 @@ export default async function UserPage({ params }: PageProps) {
     return (await res.json()) as User;
   }
 
-  async function getYweetsByUsername(username: string) {
-    const res = await fetch(`${baseUrl}/v1/users/${username}/yweets`, {
+  async function getYweetsByUsername() {
+    const res = await fetch(`${userUrl}/yweets`, {
       cache: "no-store",
     });
-    if (!res.ok) return [] as Yweet[];
+    if (!res.ok) return null;
     return (await res.json()) as Yweet[];
   }
 
   const [user, yweets] = await Promise.all([
-    getUser(username),
-    getYweetsByUsername(username),
+    getUser(),
+    getYweetsByUsername().catch(() => null),
   ]);
 
   if (!user) {
@@ -82,9 +81,9 @@ export default async function UserPage({ params }: PageProps) {
             height={80}
             className="-mt-10 h-20 w-20 rounded-full border-4 border-white object-cover"
           />
-          <p className="mt-2 text-xl font-bold text-gray-900">
+          <h1 className="mt-2 text-xl font-bold text-gray-900">
             {user.display_name || `@${user.username}`}
-          </p>
+          </h1>
           <p className="text-sm text-gray-500">@{user.username}</p>
           {user.note ? (
             <p className="mt-3 whitespace-pre-wrap break-words text-sm text-gray-800">
@@ -103,7 +102,13 @@ export default async function UserPage({ params }: PageProps) {
           </p>
         </div>
       </div>
+      {yweets ? (
+        <ProfileFeed key={username} initialYweets={yweets} />
+      ) : (
+        <p className="px-4 py-8 text-center text-sm text-gray-500">
+          Yweet を取得できませんでした
+        </p>
+      )}
     </Timeline>
-    // <ProfileFeed initialYweets={yweets} />
   );
 }

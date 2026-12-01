@@ -11,9 +11,13 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 type TimelineFeedProps = {
   initialYweets: Yweet[];
+  showPostForm?: boolean;
 };
 
-export function TimelineFeed({ initialYweets }: TimelineFeedProps) {
+export function TimelineFeed({
+  initialYweets,
+  showPostForm = true,
+}: TimelineFeedProps) {
   const { user, getAuthenticationHeader } = useAuth();
   const isLoggedIn = !!user;
   const [yweets, setYweets] = useState<Yweet[]>(initialYweets);
@@ -72,7 +76,7 @@ export function TimelineFeed({ initialYweets }: TimelineFeedProps) {
   return (
     <>
       {/* ログイン中だけ、一覧の上に投稿フォームを表示する */}
-      {isLoggedIn && <PostYweetForm onPosted={handlePosted} />}
+      {showPostForm && isLoggedIn && <PostYweetForm onPosted={handlePosted} />}
 
       {yweets.length === 0 ? (
         <p className="px-4 py-8 text-center text-sm text-gray-500">
